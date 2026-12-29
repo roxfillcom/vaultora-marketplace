@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vaultora — Digital Storefront, Cosmofeed Suite &amp; Admin Preview</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #070b14;
+      --surface: #0b1220;
+      --card: #101a2b;
+      --border: #1e293b;
+      --text: #ffffff;
+      --muted: #94a3b8;
+      --primary: #2563eb;
+      --rose: #ec1c69;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; border: none; background: transparent; color: inherit; }
+    input, select, textarea { font: inherit; color: inherit; }
+
+    @keyframes fadeUp {
+      from { opacity: 0.08; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-130%) skewX(-18deg); }
+      100% { transform: translateX(230%) skewX(-18deg); }
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .anim-fade { animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .btn-shimmer { position: relative; overflow: hidden; transition: transform 160ms ease, opacity 160ms ease; }
+    .btn-shimmer::after {
+      content: ""; position: absolute; inset: 0; width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.24), transparent);
+      transform: translateX(-140%) skewX(-18deg); pointer-events: none;
+    }
+    .btn-shimmer:hover::after { animation: shimmerSweep 0.7s ease; }
+    .btn-shimmer:hover { transform: translateY(-1px); }
+    .btn-shimmer:active { transform: scale(0.98); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Switcher Chrome */
+    .switcher-bar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(7, 11, 20, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid #1e293b; padding: 10px 16px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; width: 100%; }
+    .flex-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .pills-scroll { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; padding-bottom: 2px; }
+    .pill-btn {
+      padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      white-space: nowrap; border: 1px solid #1e293b; background: #0b1220; color: #94a3b8;
+      transition: all 150ms ease;
+    }
+    .pill-btn.active { background: #2563eb; border-color: #3b82f6; color: #ffffff; }
+
+    /* Storefront Themes */
+    .sf-wrap { min-height: 100vh; transition: background-color 200ms ease, color 200ms ease; padding-bottom: 72px; }
+    .sf-light { background: #f8fafc; color: #0f172a; }
+    .sf-dark { background: #070b14; color: #ffffff; }
+    .sf-card-light { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.12); }
+    .sf-card-dark { background: #101a2b; border: 1px solid #1e293b; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 14px 32px -16px rgba(2,6,23,0.75); }
+    .sf-muted-light { color: #64748b; }
+    .sf-muted-dark { color: #94a3b8; }
+
+    .sf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .dash-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .split-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    .mobile-only { display: flex; }
+    .desktop-only { display: none; }
+
+    @media (min-width: 768px) {
+      .sf-wrap { padding-bottom: 24px; }
+      .sf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+      .dash-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+      .split-grid { grid-template-columns: 7fr 5fr; gap: 24px; }
+      .mobile-only { display: none !important; }
+      .desktop-only { display: flex !important; }
+    }
+    @media (min-width: 1024px) {
+      .sf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+    }
+
+    .product-card {
+      border-radius: 16px; padding: 10px; display: flex; flex-direction: column;
+      justify-content: space-between; gap: 10px; transition: transform 200ms ease;
+    }
+    .product-card:hover { transform: translateY(-3px); }
+    .thumb-box {
+      position: relative; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; background: #0b1220;
+    }
+    .thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge-float {
+      position: absolute; top: 8px; left: 8px; padding: 3px 8px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; color: #ffffff; background: #ec1c69;
+    }
+    .badge-free { background: #22c55e; color: #070b14; }
+
+    .btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .rose-pill {
+      height: 34px; border-radius: 999px; background: #ec1c69; color: #ffffff;
+      font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    .marquee-track { overflow: hidden; border-top: 1px solid #1e293b; border-bottom: 1px solid #1e293b; background: #0b1220; padding: 10px 0; }
+    .marquee-inner { display: flex; gap: 28px; width: max-content; white-space: nowrap; animation: marquee 24s linear infinite; font-size: 12px; color: #94a3b8; }
+
+    .toast {
+      position: fixed; bottom: 72px; right: 16px; left: 16px; max-width: 360px; margin: 0 auto; z-index: 60;
+      background: #101a2b; border: 1px solid #3b82f6; color: #ffffff; border-radius: 12px;
+      padding: 10px 14px; font-size: 12px; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      display: none;
+    }
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 56px; z-index: 45;
+      display: grid; grid-template-columns: repeat(4, 1fr); align-items: center;
+      border-top: 1px solid #e2e8f0; backdrop-filter: blur(12px); font-size: 11px; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header class="switcher-bar">
+    <div class="container flex-between">
+      <div class="row" style="min-width:0">
+        <span style="width:28px;height:28px;border-radius:8px;background:#2563eb;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex-shrink:0">V</span>
+        <div style="min-width:0">
+          <p style="font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Vaultora Interactive Live Demo</p>
+          <p style="font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Full Next.js + PostgreSQL code pushed on main</p>
+        </div>
+      </div>
+
+      <nav class="pills-scroll no-scrollbar" aria-label="View Switcher">
+        <button data-view="storefront" class="pill-btn active">Creator Storefront</button>
+        <button data-view="marketplace" class="pill-btn">Marketplace Home</button>
+        <button data-view="product" class="pill-btn">Cosmofeed Checkout</button>
+        <button data-view="admin" class="pill-btn">Admin Center</button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="app"></div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const PRODUCTS = [
+      {
+        id: "p1",
+        title: "Obsidian Fintech UI & Component Kit",
+        type: "Template",
+        category: "templates",
+        price: 2499,
+        offer: 1899,
+        discountPct: 24,
+        sales: 184,
+        rating: "4.9",
+        isFree: false,
+        img: "./images/product-ui-kit.jpg",
+        badge: "140+ Figma & Tailwind components",
+        schedule: null,
+        platform: null,
+        features: [
+          "140+ Figma & React Tailwind components",
+          "Responsive mobile card & drawer variants",
+          "Lifetime commercial team license"
+        ]
+      },
+      {
+        id: "p2",
+        title: "Design Founders VIP Telegram Community",
+        type: "Locked Community",
+        category: "courses",
+        price: 1999,
+        offer: 499,
+        discountPct: 75,
+        sales: 285,
+        rating: "4.9",
+        isFree: false,
+        img: "./images/product-architecture-guide.jpg",
+        badge: "Telegram VIP · Instant Invite",
+        schedule: "Open Batch · Instant Invite",
+        platform: "Telegram VIP",
+        features: [
+          "Instant private Telegram invite link unlock",
+          "Weekly live SaaS teardown & feedback threads",
+          "Monthly bonus Figma components included"
+        ]
+      },
+      {
+        id: "p3",
+        title: "Live Framer & AI SaaS UI Masterclass",
+        type: "Webinar & Event",
+        category: "courses",
+        price: 999,
+        offer: 299,
+        discountPct: 70,
+        sales: 340,
+        rating: "4.9",
+        isFree: false,
+        img: "./images/product-ui-kit.jpg",
+        badge: "Sat · 7:30 PM IST (Replay)",
+        schedule: "Saturday · 7:30 PM IST (Replay included)",
+        platform: "Zoom Live · 90 min",
+        features: [
+          "90-minute interactive live coding session",
+          "Lifetime HD replay & Figma file archive",
+          "Live Q&A with studio engineering leads"
+        ]
+      },
+      {
+        id: "p4",
+        title: "1:1 Design System & Storefront Audit Call",
+        type: "1:1 Call & Coaching",
+        category: "other",
+        price: 2999,
+        offer: 1499,
+        discountPct: 50,
+        sales: 89,
+        rating: "4.9",
+        isFree: false,
+        img: "./images/product-audio-presets.jpg",
+        badge: "45-min Google Meet · 4 slots left",
+        schedule: "Mon–Sat · 4 PM – 9 PM IST",
+        platform: "Google Meet · 45 min",
+        features: [
+          "45-min live Google Meet mentoring session",
+          "Written Figma UX audit checklist included",
+          "Priority calendar slot instructions on checkout"
+        ]
+      },
+      {
+        id: "p5",
+        title: "SaaS Design Tokens Cheatsheet (Free Drop)",
+        type: "PDF Lead Magnet",
+        category: "templates",
+        price: 0,
+        offer: 0,
+        discountPct: 0,
+        sales: 620,
+        rating: "5.0",
+        isFree: true,
+        img: "./images/product-ui-kit.jpg",
+        badge: "Instant ₹0 Unlock",
+        schedule: null,
+        platform: "Instant PDF Vault",
+        features: [
+          "24-page spacing & contrast PDF guide",
+          "Tailwind v4 CSS variables starter snippet",
+          "Zero payment required — unlocks immediately"
+        ]
+      },
+      {
+        id: "p6",
+        title: "Isometric Dark SaaS Illustration Bundle",
+        type: "Graphics & Design",
+        category: "graphics",
+        price: 1299,
+        offer: 1299,
+        discountPct: 0,
+        sales: 76,
+        rating: "4.8",
+        isFree: false,
+        img: "./images/product-architecture-guide.jpg",
+        badge: "45 modular vector scenes",
+        schedule: null,
+        platform: null,
+        features: [
+          "45 modular isometric vector & 4K PNG scenes",
+          "Layered Figma + raw SVG source files",
+          "Commercial client project rights"
+        ]
+      }
+    ];
+
+    const state = {
+      view: "storefront",
+      lightMode: true,
+      search: "",
+      tab: "all",
+      fmt: "all",
+      selectedId: "p2",
+      coupon: false,
+      claimed: {},
+      subscribed: false,
+      toolkit: "superprofile",
+      adminTab: "overview",
+      adminStores: [
+        { id: "s1", name: "Aarav UI Studio", slug: "aarav-ui-studio", plan: "PRO", verified: true, views: 1284 },
+        { id: "s2", name: "Kinetix Engineering", slug: "kinetix-engineering", plan: "BUSINESS", verified: true, views: 2110 },
+        { id: "s3", name: "SoundForge India", slug: "soundforge-india", plan: "FREE", verified: false, views: 890 }
+      ],
+      adminPayouts: [
+        { id: "w1", email: "aarav.studio@vaultora.example", scope: "SELLER", amount: 18450, dest: "UPI: aarav***@okhdfc", status: "PENDING" },
+        { id: "w2", email: "aff.creator@vaultora.example", scope: "AFFILIATE", amount: 4200, dest: "BANK: ****4821", status: "PENDING" }
+      ]
+    };
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function inr(v) { return "₹" + Number(v).toLocaleString("en-IN"); }
+
+    function renderStorefront() {
+      const lm = state.lightMode;
+      const cardCls = lm ? "sf-card-light" : "sf-card-dark";
+      const mutedCls = lm ? "sf-muted-light" : "sf-muted-dark";
+      const inputBg = lm ? "#f1f5f9" : "#0b1220";
+      const inputBorder = lm ? "#e2e8f0" : "#1e293b";
+      const textCol = lm ? "#0f172a" : "#ffffff";
+
+      let items = [...PRODUCTS];
+      if (state.tab === "trending") items.sort((a, b) => b.sales - a.sales);
+      else if (state.tab !== "all" && state.tab !== "bundles") items = items.filter((x) => x.category === state.tab);
+
+      if (state.fmt === "free") items = items.filter((x) => x.isFree);
+      if (state.fmt === "community") items = items.filter((x) => x.type.includes("Community"));
+      if (state.fmt === "calls") items = items.filter((x) => x.type.includes("1:1"));
+      if (state.fmt === "events") items = items.filter((x) => x.type.includes("Webinar"));
+
+      if (state.search.trim()) {
+        const q = state.search.trim().toLowerCase();
+        items = items.filter((x) => x.title.toLowerCase().includes(q) || x.type.toLowerCase().includes(q));
+      }
+
+      return `
+        <div class="sf-wrap ${lm ? "sf-light" : "sf-dark"}">
+          <!-- Rose Announcement Strip -->
+          <div style="background:#ec1c69;color:#fff;font-size:12px;font-weight:700;text-align:center;padding:7px 12px">
+            Flash Drop Live: Save up to 75% on UI Systems + Grab Free 2026 Token Guide
+          </div>
+
+          <!-- Store Top Search Bar -->
+          <div style="position:sticky;top:50px;z-index:35;backdrop-filter:blur(12px);border-bottom:1px solid ${inputBorder};background:${lm ? "rgba(255,255,255,0.92)" : "rgba(7,11,20,0.9)"};padding:10px 14px">
+            <div class="container flex-between" style="flex-wrap:nowrap">
+              <div class="row" style="flex-shrink:0">
+                <span style="width:36px;height:36px;border-radius:10px;background:#ec1c69;color:#fff;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center">AA</span>
+                <span class="desktop-only" style="font-weight:800;font-size:15px">Aarav UI Studio</span>
+              </div>
+
+              <input id="sf-search" type="search" value="${state.search.replace(/"/g, "&quot;")}" placeholder="Search digital products..." style="flex:1;max-width:480px;height:38px;padding:0 16px;border-radius:999px;border:1px solid ${inputBorder};background:${inputBg};color:${textCol};font-size:13px;outline:none" />
+
+              <div class="desktop-only row" style="gap:10px">
+                <button data-nav="marketplace" class="jump-view" style="font-size:13px;font-weight:600;color:${lm ? "#475569" : "#94a3b8"}">Marketplace</button>
+                <button id="theme-btn-desktop" style="padding:7px 14px;border-radius:999px;border:1px solid ${inputBorder};background:${lm ? "#fff" : "#101a2b"};font-size:12px;font-weight:700">${lm ? "🌙 Dark Mode" : "☀️ Light Mode"}</button>
+              </div>
+              <button id="theme-btn-mobile" class="mobile-only" style="width:36px;height:36px;border-radius:999px;border:1px solid ${inputBorder};background:${lm ? "#fff" : "#101a2b"};align-items:center;justify-content:center;font-size:15px;flex-shrink:0">${lm ? "🌙" : "☀️"}</button>
+            </div>
+          </div>
+
+          <div class="container anim-fade" style="padding:18px 14px;display:flex;flex-direction:column;gap:20px">
+            <!-- Hero Banner -->
+            <section class="${cardCls}" style="border-radius:18px;padding:20px;background:${lm ? "linear-gradient(135deg, rgba(236,28,105,0.08) 0%, #fff 75%)" : "linear-gradient(135deg, rgba(236,28,105,0.16) 0%, #0b1220 75%)"}">
+              <div class="flex-between" style="align-items:flex-start">
+                <div style="max-width:650px;display:flex;flex-direction:column;gap:10px">
+                  <div class="row" style="flex-wrap:wrap;font-size:11px">
+                    <span style="padding:4px 10px;border-radius:999px;background:#ec1c69;color:#fff;font-weight:700">Official Creator Store</span>
+                    <span style="padding:4px 10px;border-radius:999px;border:1px solid ${inputBorder};background:${lm ? "#fff" : "#0b1220"};font-weight:700">✓ Verified Creator</span>
+                    <span style="padding:4px 10px;border-radius:999px;border:1px solid ${inputBorder};background:${lm ? "#fff" : "#0b1220"}" class="${mutedCls}">1,594+ Buyers</span>
+                  </div>
+                  <h1 style="font-size:24px;font-weight:800;letter-spacing:-0.02em">Aarav UI Studio</h1>
+                  <p style="font-size:13px;font-weight:600;color:#ec1c69">Design Systems · UI Kits · 1:1 Portfolio Reviews &amp; VIP Community</p>
+                  <p style="font-size:13px" class="${mutedCls}">Production-grade Figma systems, Tailwind v4 kits, private Telegram VIP group, live masterclasses, and ₹0 lead drops.</p>
+
+                  <!-- SuperProfile Bio Links -->
+                  <div class="row" style="flex-wrap:wrap;padding-top:4px">
+                    <button data-pid="p5" class="open-prod" style="padding:6px 12px;border-radius:999px;border:1px solid ${inputBorder};background:${lm ? "#fff" : "#0b1220"};font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px">
+                      <span style="background:#ec1c69;color:#fff;padding:2px 6px;border-radius:999px;font-size:10px">FREE</span>
+                      Grab Free Design Cheatsheet ↗
+                    </button>
+                    <button data-pid="p2" class="open-prod" style="padding:6px 12px;border-radius:999px;border:1px solid ${inputBorder};background:${lm ? "#fff" : "#0b1220"};font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px">
+                      <span style="background:#ec1c69;color:#fff;padding:2px 6px;border-radius:999px;font-size:10px">VIP</span>
+                      Join Telegram VIP Community ↗
+                    </button>
+                    <button data-pid="p4" class="open-prod" style="padding:6px 12px;border-radius:999px;border:1px solid ${inputBorder};background:${lm ? "#fff" : "#0b1220"};font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px">
+                      <span style="background:#ec1c69;color:#fff;padding:2px 6px;border-radius:999px;font-size:10px">1:1</span>
+                      Book 1:1 Portfolio Audit ↗
+                    </button>
+                  </div>
+                </div>
+
+                <button data-pid="p3" class="open-prod ${cardCls}" style="border-radius:14px;padding:10px;display:flex;align-items:center;gap:10px;text-align:left;max-width:290px">
+                  <img src="./images/product-ui-kit.jpg" alt="Featured Drop" style="width:52px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0" />
+                  <div style="min-width:0">
+                    <p style="font-size:10px;font-weight:800;color:#ec1c69">FEATURED DROP</p>
+                    <p style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Live Framer &amp; AI UI Masterclass</p>
+                    <p style="font-size:12px;font-weight:800;color:#ec1c69">₹299</p>
+                  </div>
+                </button>
+              </div>
+            </section>
+
+            <!-- Horizontal Category Tabs + Format Filters -->
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div class="no-scrollbar" style="display:flex;gap:20px;overflow-x:auto;border-bottom:1px solid ${inputBorder}">
+                ${[
+                  ["all", "Products"],
+                  ["trending", "Trending"],
+                  ["templates", "Templates"],
+                  ["courses", "Communities & Courses"],
+                  ["bundles", "Bundles (1)"]
+                ].map(([tid, tlbl]) => {
+                  const act = state.tab === tid;
+                  return `<button data-tab="${tid}" class="tab-btn" style="padding-bottom:10px;font-size:13px;font-weight:700;white-space:nowrap;border-bottom:2px solid ${act ? "#ec1c69" : "transparent"};color:${act ? "#ec1c69" : lm ? "#64748b" : "#94a3b8"}">${tlbl}</button>`;
+                }).join("")}
+              </div>
+
+              ${state.tab !== "bundles" ? `
+                <div class="no-scrollbar" style="display:flex;gap:8px;overflow-x:auto">
+                  ${[
+                    ["all", "All Offerings"],
+                    ["free", "₹0 Free Drops"],
+                    ["community", "VIP Communities"],
+                    ["calls", "1:1 Calls"],
+                    ["events", "Webinars"]
+                  ].map(([fid, flbl]) => {
+                    const act = state.fmt === fid;
+                    return `<button data-fmt="${fid}" class="fmt-btn" style="padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid ${act ? "#ec1c69" : inputBorder};background:${act ? "#ec1c69" : lm ? "#fff" : "#0b1220"};color:${act ? "#fff" : lm ? "#475569" : "#94a3b8"}">${flbl}</button>`;
+                  }).join("")}
+                </div>` : ""}
+            </div>
+
+            <!-- Products Grid or Bundle View -->
+            ${state.tab === "bundles" ? `
+              <div class="${cardCls}" style="border-radius:16px;padding:20px;max-width:440px;display:flex;flex-direction:column;gap:12px">
+                <span style="width:fit-content;padding:4px 10px;border-radius:999px;background:#ec1c69;color:#fff;font-size:11px;font-weight:700">Bundle (2 products)</span>
+                <h2 style="font-size:17px;font-weight:800">Complete SaaS Design &amp; Illustration Mega Bundle</h2>
+                <p style="font-size:13px" class="${mutedCls}">Obsidian Fintech UI Kit + 45 Isometric Dark SaaS Illustrations in one discounted bundle.</p>
+                <div class="flex-between" style="padding-top:10px;border-top:1px solid ${inputBorder}">
+                  <div>
+                    <span style="font-size:18px;font-weight:800">₹2,499</span>
+                    <span style="font-size:12px;text-decoration:line-through;margin-left:6px" class="${mutedCls}">₹3,798</span>
+                  </div>
+                  <button data-pid="p1" class="open-prod rose-pill btn-shimmer" style="padding:0 18px">Explore</button>
+                </div>
+              </div>
+            ` : `
+              <div class="sf-grid">
+                ${items.map((p) => {
+                  const owned = Boolean(state.claimed[p.id]);
+                  return `
+                    <article class="product-card ${cardCls}">
+                      <div>
+                        <button data-pid="${p.id}" class="open-prod thumb-box" style="width:100%;display:block;margin-bottom:8px">
+                          <img src="${p.img}" alt="${p.title}" />
+                          ${p.isFree
+                            ? `<span class="badge-float badge-free">FREE</span>`
+                            : p.discountPct > 0
+                              ? `<span class="badge-float">-${p.discountPct}%</span>`
+                              : ""}
+                        </button>
+                        <p style="font-size:10px;font-weight:700;text-transform:uppercase" class="${mutedCls}">${p.type}</p>
+                        <h2 style="font-size:13px;font-weight:700;line-height:1.35;margin-top:2px">${p.title}</h2>
+                        <p style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" class="${mutedCls}">✓ ${p.badge}</p>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:8px;padding-top:4px">
+                        <div class="row" style="align-items:baseline;gap:6px">
+                          <span style="font-size:16px;font-weight:800">${p.isFree ? "₹0 Free" : inr(p.offer)}</span>
+                          ${!p.isFree && p.price > p.offer ? `<span style="font-size:12px;text-decoration:line-through" class="${mutedCls}">${inr(p.price)}</span>` : ""}
+                        </div>
+                        <div class="btn-pair">
+                          <button data-pid="${p.id}" class="open-prod rose-pill btn-shimmer">${owned ? "Owned ✓" : p.isFree ? "Free" : "Buy"}</button>
+                          <button data-pid="${p.id}" class="open-prod rose-pill btn-shimmer">Page</button>
+                        </div>
+                      </div>
+                    </article>
+                  `;
+                }).join("")}
+              </div>
+            `}
+
+            <!-- Newsletter / Lead Magnet Card -->
+            <section class="${cardCls}" style="border-radius:16px;padding:18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
+              <div>
+                <p style="font-size:11px;font-weight:800;color:#ec1c69;text-transform:uppercase">Free Creator Drops &amp; Updates</p>
+                <h2 style="font-size:16px;font-weight:800">Join Aarav UI Studio&apos;s Inner Circle</h2>
+                <p style="font-size:12px" class="${mutedCls}">Get notified about ₹0 templates and weekend Figma workshops.</p>
+              </div>
+              ${state.subscribed
+                ? `<div style="padding:10px 14px;border-radius:12px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.35);color:#16a34a;font-size:12px;font-weight:700">✓ Subscribed! Welcome to the creator inner circle.</div>`
+                : `<form id="lead-form" class="row" style="flex-wrap:wrap">
+                    <input type="text" required placeholder="Your name" style="height:36px;padding:0 12px;border-radius:10px;border:1px solid ${inputBorder};background:${inputBg};font-size:12px" />
+                    <input type="email" required placeholder="you@email.com" style="height:36px;padding:0 12px;border-radius:10px;border:1px solid ${inputBorder};background:${inputBg};font-size:12px" />
+                    <button type="submit" class="btn-shimmer" style="height:36px;padding:0 16px;border-radius:10px;background:#ec1c69;color:#fff;font-size:12px;font-weight:700">Subscribe</button>
+                  </form>`}
+            </section>
+          </div>
+
+          <!-- Mobile-Only Bottom Nav (Hidden on Desktop Site >=768px) -->
+          <nav class="mobile-only bottom-bar" style="background:${lm ? "rgba(255,255,255,0.95)" : "rgba(7,11,20,0.95)"};border-color:${inputBorder};color:${lm ? "#64748b" : "#94a3b8"}">
+            <button data-tab="all" class="tab-btn" style="color:#ec1c69;display:flex;flex-direction:column;align-items:center">Home</button>
+            <button data-tab="trending" class="tab-btn" style="display:flex;flex-direction:column;align-items:center">Trending</button>
+            <button id="theme-btn-bottom" style="display:flex;flex-direction:column;align-items:center">${lm ? "Dark Mode" : "Light Mode"}</button>
+            <button data-tab="bundles" class="tab-btn" style="display:flex;flex-direction:column;align-items:center">Bundles</button>
+          </nav>
+        </div>
+      `;
+    }
+
+    function renderMarketplace() {
+      const modules = {
+        superprofile: {
+          title: "Link-in-Bio + Instant Buy Storefront",
+          desc: "Convert bio traffic with pill search, Light/Dark themes, promo banners, verified creator badges, and Buy + Page dual buttons.",
+          stats: [["Bio Link CTR", "38.4%"], ["Avg Checkout", "19 sec"]],
+          pid: "p1"
+        },
+        community: {
+          title: "Locked Telegram VIP & Cohorts",
+          desc: "Unlock private Telegram group invites automatically inside My Downloads once Razorpay verifies payment.",
+          stats: [["Active VIPs", "285+"], ["Delivery", "Instant"]],
+          pid: "p2"
+        },
+        bookings: {
+          title: "1:1 Calls & Paid Webinars",
+          desc: "Accept bookings for 45-min mentoring sessions or weekend workshops with Zoom/Meet details & HD replay vaults.",
+          stats: [["Seats Filled", "340"], ["Rating", "4.9 / 5"]],
+          pid: "p3"
+        },
+        leadmagnet: {
+          title: "₹0 Lead Magnets + Affiliates",
+          desc: "Capture leads cleanly with zero-rupee PDF drops while affiliates promote paid products for up to 35% commission.",
+          stats: [["Free Claims", "620+"], ["Entry Cost", "₹0"]],
+          pid: "p5"
+        }
+      };
+      const cur = modules[state.toolkit] || modules.superprofile;
+      return `
+        <div style="background:#070b14;color:#fff;min-height:100vh">
+          <div class="container anim-fade" style="padding:28px 16px;display:flex;flex-direction:column;gap:26px">
+            <section class="split-grid" style="align-items:center">
+              <div style="display:flex;flex-direction:column;gap:14px">
+                <span style="width:fit-content;padding:4px 12px;border-radius:999px;background:#101a2b;border:1px solid #1e293b;color:#60a5fa;font-size:12px;font-weight:700">Creator Commerce · SuperProfile · Affiliate OS</span>
+                <h1 style="font-size:34px;font-weight:800;line-height:1.12">Create Your Store. Sell Digital Products. Earn More.</h1>
+                <p style="font-size:15px;color:#94a3b8">Multi-vendor digital products marketplace with SuperProfile storefronts, locked Telegram VIP communities, 1:1 bookings, ₹0 lead magnets, Razorpay split, and an append-only ledger.</p>
+                <div class="row" style="flex-wrap:wrap">
+                  <button data-nav="storefront" class="jump-view btn-shimmer" style="padding:12px 20px;border-radius:12px;background:#2563eb;color:#fff;font-size:13px;font-weight:700">Preview Creator Store →</button>
+                  <button data-nav="admin" class="jump-view" style="padding:12px 20px;border-radius:12px;background:#101a2b;border:1px solid #1e293b;color:#fff;font-size:13px;font-weight:700">Open Admin Center</button>
+                </div>
+              </div>
+              <div class="sf-card-dark" style="border-radius:16px;padding:8px">
+                <img src="./images/hero-dashboard.jpg" alt="Vaultora Analytics" style="width:100%;height:auto;border-radius:12px;display:block" />
+              </div>
+            </section>
+
+            <div class="marquee-track">
+              <div class="marquee-inner">
+                <span>• SuperProfile Link-in-Bio Storefronts</span>
+                <span>• ₹0 Free Lead Magnets &amp; CRM</span>
+                <span>• Locked Telegram VIP Communities</span>
+                <span>• 1:1 Coaching &amp; Strategy Calls</span>
+                <span>• Live Paid Webinars</span>
+                <span>• Razorpay UPI &amp; Cards</span>
+                <span>• SuperProfile Link-in-Bio Storefronts</span>
+                <span>• ₹0 Free Lead Magnets &amp; CRM</span>
+                <span>• Locked Telegram VIP Communities</span>
+              </div>
+            </div>
+
+            <section class="sf-card-dark" style="border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:16px">
+              <h2 style="font-size:20px;font-weight:800">Interactive SuperProfile &amp; Cosmofeed Stack</h2>
+              <div class="pills-scroll no-scrollbar">
+                ${[
+                  ["superprofile", "SuperProfile Store"],
+                  ["community", "Telegram VIP"],
+                  ["bookings", "1:1 Calls & Events"],
+                  ["leadmagnet", "₹0 Lead Magnets"]
+                ].map(([id, lbl]) => `
+                  <button data-tk="${id}" class="tk-btn pill-btn ${state.toolkit === id ? "active" : ""}">${lbl}</button>
+                `).join("")}
+              </div>
+              <div class="split-grid" style="background:#070b14;border:1px solid #1e293b;border-radius:14px;padding:18px;align-items:center">
+                <div style="display:flex;flex-direction:column;gap:10px">
+                  <h3 style="font-size:18px;font-weight:800">${cur.title}</h3>
+                  <p style="font-size:13px;color:#94a3b8">${cur.desc}</p>
+                  <button data-pid="${cur.pid}" class="open-prod btn-shimmer" style="width:fit-content;padding:10px 16px;border-radius:10px;background:#2563eb;color:#fff;font-size:12px;font-weight:700">Inspect Offering →</button>
+                </div>
+                <div class="dash-grid" style="grid-template-columns:1fr 1fr">
+                  ${cur.stats.map(([l, v]) => `
+                    <div style="background:#101a2b;border:1px solid #1e293b;border-radius:12px;padding:14px">
+                      <p style="font-size:11px;color:#94a3b8">${l}</p>
+                      <p style="font-size:18px;font-weight:800;margin-top:4px">${v}</p>
+                    </div>`).join("")}
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProduct() {
+      const p = PRODUCTS.find((x) => x.id === state.selectedId) || PRODUCTS[1];
+      const base = p.isFree ? 0 : p.offer;
+      const disc = !p.isFree && state.coupon ? Math.round(base * 0.2) : 0;
+      const net = Math.max(0, base - disc);
+      const gst = p.isFree ? 0 : Math.round(net * 0.18);
+      const total = net + gst;
+      const owned = Boolean(state.claimed[p.id]);
+
+      return `
+        <div style="background:#070b14;color:#fff;min-height:100vh">
+          <div class="container anim-fade" style="padding:24px 16px;display:flex;flex-direction:column;gap:20px">
+            <button data-nav="storefront" class="jump-view" style="width:fit-content;font-size:13px;font-weight:700;color:#60a5fa">← Back to Aarav UI Studio</button>
+            <div class="split-grid">
+              <div class="sf-card-dark" style="border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px">
+                <span style="font-size:12px;font-weight:700;color:#60a5fa">${p.type}</span>
+                <h1 style="font-size:24px;font-weight:800">${p.title}</h1>
+                <p style="font-size:13px;color:#94a3b8">Aarav UI Studio ✓ · ★ ${p.rating} · ${p.sales} claims</p>
+                <img src="${p.img}" alt="${p.title}" style="width:100%;max-height:300px;object-fit:cover;border-radius:14px;border:1px solid #1e293b" />
+                ${p.schedule || p.platform ? `
+                  <div class="dash-grid" style="grid-template-columns:1fr 1fr">
+                    ${p.platform ? `<div style="background:#0b1220;border:1px solid #1e293b;border-radius:12px;padding:12px;font-size:12px"><p style="color:#94a3b8">Access Platform</p><p style="font-weight:700;margin-top:2px">${p.platform}</p></div>` : ""}
+                    ${p.schedule ? `<div style="background:#0b1220;border:1px solid #1e293b;border-radius:12px;padding:12px;font-size:12px"><p style="color:#94a3b8">Schedule / Availability</p><p style="font-weight:700;margin-top:2px">${p.schedule}</p></div>` : ""}
+                  </div>` : ""}
+                <h2 style="font-size:15px;font-weight:700;padding-top:6px">What Is Included</h2>
+                <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#94a3b8">
+                  ${p.features.map((f) => `<li>✓ ${f}</li>`).join("")}
+                </ul>
+              </div>
+
+              <div class="sf-card-dark" style="border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:14px">
+                <p style="font-size:12px;color:#94a3b8">${p.isFree ? "Free Creator Lead Magnet" : "Total Payable (incl. 18% GST)"}</p>
+                <p style="font-size:32px;font-weight:800">${p.isFree ? "₹0 Free" : inr(total)}</p>
+                ${!p.isFree ? `
+                  <div style="background:#0b1220;border:1px solid #1e293b;border-radius:12px;padding:14px;font-size:12px;display:flex;flex-direction:column;gap:6px">
+                    <div class="flex-between"><span style="color:#94a3b8">Base Price</span><span>${inr(base)}</span></div>
+                    ${disc > 0 ? `<div class="flex-between" style="color:#22c55e"><span>Promo VAULTORA20</span><span>-${inr(disc)}</span></div>` : ""}
+                    <div class="flex-between"><span style="color:#94a3b8">GST (18%)</span><span>${inr(gst)}</span></div>
+                    <div class="flex-between" style="border-top:1px solid #1e293b;padding-top:6px;font-weight:800;font-size:13px"><span>Final Amount</span><span>${inr(total)}</span></div>
+                  </div>
+                  <button id="coupon-btn" style="height:38px;border-radius:10px;border:1px solid #1e293b;background:#0b1220;font-size:12px;font-weight:700">${state.coupon ? "Remove VAULTORA20" : "Apply Promo: VAULTORA20 (20% Off)"}</button>
+                ` : ""}
+                <button id="claim-btn" class="btn-shimmer" style="height:44px;border-radius:12px;background:${owned ? "#22c55e" : "#2563eb"};color:${owned ? "#070b14" : "#fff"};font-size:14px;font-weight:800">
+                  ${owned ? "✓ Unlocked in My Downloads" : p.isFree ? "Unlock Free Drop Instantly (₹0)" : "Simulate Razorpay Verification"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdmin() {
+      return `
+        <div style="background:#070b14;color:#fff;min-height:100vh">
+          <div class="container anim-fade" style="padding:24px 16px;display:flex;flex-direction:column;gap:18px">
+            <div class="sf-card-dark flex-between" style="border-radius:16px;padding:18px">
+              <div>
+                <h1 style="font-size:20px;font-weight:800">Enterprise Super Admin Control Center</h1>
+                <p style="font-size:12px;color:#94a3b8">MFA-secured platform operations, store verification badges, plan tiers &amp; payouts.</p>
+              </div>
+              <div class="row" style="flex-wrap:wrap">
+                ${[["overview", "Overview"], ["stores", "Stores & Badges"], ["payouts", "Payout Queue"]].map(([id, lbl]) => `
+                  <button data-atab="${id}" class="atab-btn pill-btn ${state.adminTab === id ? "active" : ""}">${lbl}</button>
+                `).join("")}
+              </div>
+            </div>
+
+            ${state.adminTab === "overview" ? `
+              <div class="dash-grid">
+                <div class="sf-card-dark" style="border-radius:14px;padding:16px"><p style="font-size:12px;color:#94a3b8">Gross Sales GMV</p><p style="font-size:20px;font-weight:800;margin-top:4px">₹4,82,900</p></div>
+                <div class="sf-card-dark" style="border-radius:14px;padding:16px"><p style="font-size:12px;color:#94a3b8">Platform Revenue</p><p style="font-size:20px;font-weight:800;color:#22c55e;margin-top:4px">₹24,145</p></div>
+                <div class="sf-card-dark" style="border-radius:14px;padding:16px"><p style="font-size:12px;color:#94a3b8">Creator Escrow</p><p style="font-size:20px;font-weight:800;margin-top:4px">₹3,84,210</p></div>
+                <div class="sf-card-dark" style="border-radius:14px;padding:16px"><p style="font-size:12px;color:#94a3b8">Pending Payouts</p><p style="font-size:20px;font-weight:800;color:#f59e0b;margin-top:4px">${state.adminPayouts.filter((w) => w.status === "PENDING").length}</p></div>
+              </div>
+              <div class="sf-card-dark" style="border-radius:16px;padding:18px">
+                <p style="font-size:14px;font-weight:700;margin-bottom:8px">14-Day Platform GMV Velocity</p>
+                <svg viewBox="0 0 600 130" style="width:100%;height:130px">
+                  <polyline fill="none" stroke="#1e293b" stroke-width="1" points="10,110 590,110" />
+                  <polyline fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="20,98 95,84 170,88 245,62 320,66 395,42 470,30 560,18" />
+                  <circle cx="560" cy="18" r="4.5" fill="#22c55e" />
+                </svg>
+              </div>
+            ` : state.adminTab === "stores" ? `
+              <div class="sf-card-dark" style="border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px">
+                ${state.adminStores.map((s) => `
+                  <div style="background:#0b1220;border:1px solid #1e293b;border-radius:12px;padding:14px" class="flex-between">
+                    <div>
+                      <p style="font-size:14px;font-weight:700">${s.name} ${s.verified ? "✓" : ""}</p>
+                      <p style="font-size:12px;color:#94a3b8">/store/${s.slug} · Plan: ${s.plan} · ${s.views} views</p>
+                    </div>
+                    <div class="row" style="flex-wrap:wrap">
+                      <button data-vstore="${s.id}" class="vstore-btn" style="padding:7px 12px;border-radius:8px;border:1px solid #1e293b;background:#101a2b;font-size:12px;font-weight:700">${s.verified ? "Verified ✓" : "Verify Creator"}</button>
+                      <button data-pstore="${s.id}" class="pstore-btn" style="padding:7px 12px;border-radius:8px;background:#2563eb;color:#fff;font-size:12px;font-weight:700">Plan: ${s.plan}</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `
+              <div class="sf-card-dark" style="border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px">
+                ${state.adminPayouts.map((w) => `
+                  <div style="background:#0b1220;border:1px solid #1e293b;border-radius:12px;padding:14px" class="flex-between">
+                    <div>
+                      <p style="font-size:14px;font-weight:700">${inr(w.amount)} · ${w.scope}</p>
+                      <p style="font-size:12px;color:#94a3b8">${w.email} · ${w.dest} · ${w.status}</p>
+                    </div>
+                    ${w.status === "PENDING"
+                      ? `<button data-pay="${w.id}" class="pay-btn" style="padding:7px 14px;border-radius:8px;background:#22c55e;color:#070b14;font-size:12px;font-weight:800">Mark Paid</button>`
+                      : `<span style="color:#22c55e;font-size:12px;font-weight:800">SETTLED ✓</span>`}
+                  </div>
+                `).join("")}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      document.querySelectorAll(".pill-btn[data-view]").forEach((b) => {
+        b.classList.toggle("active", b.dataset.view === state.view);
+      });
+      const root = document.getElementById("app");
+      if (state.view === "storefront") root.innerHTML = renderStorefront();
+      else if (state.view === "marketplace") root.innerHTML = renderMarketplace();
+      else if (state.view === "product") root.innerHTML = renderProduct();
+      else root.innerHTML = renderAdmin();
+      bind();
+    }
+
+    function bind() {
+      document.querySelectorAll(".pill-btn[data-view], .jump-view").forEach((el) => {
+        el.onclick = () => { state.view = el.dataset.view || el.dataset.nav; render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+      });
+      const s = document.getElementById("sf-search");
+      if (s) {
+        s.oninput = (e) => {
+          state.search = e.target.value;
+          render();
+          const n = document.getElementById("sf-search");
+          if (n) { n.focus(); n.setSelectionRange(state.search.length, state.search.length); }
+        };
+      }
+      ["theme-btn-desktop", "theme-btn-mobile", "theme-btn-bottom"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.onclick = () => { state.lightMode = !state.lightMode; render(); };
+      });
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.onclick = () => { state.tab = b.dataset.tab; render(); };
+      });
+      document.querySelectorAll(".fmt-btn").forEach((b) => {
+        b.onclick = () => { state.fmt = b.dataset.fmt; render(); };
+      });
+      document.querySelectorAll(".open-prod").forEach((b) => {
+        b.onclick = () => { state.selectedId = b.dataset.pid; state.coupon = false; state.view = "product"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+      });
+      const lf = document.getElementById("lead-form");
+      if (lf) lf.onsubmit = (e) => { e.preventDefault(); state.subscribed = true; toast("Subscribed to Aarav UI Studio!"); render(); };
+      document.querySelectorAll(".tk-btn").forEach((b) => {
+        b.onclick = () => { state.toolkit = b.dataset.tk; render(); };
+      });
+      const cb = document.getElementById("coupon-btn");
+      if (cb) cb.onclick = () => { state.coupon = !state.coupon; toast(state.coupon ? "Applied VAULTORA20 (20% Off)" : "Coupon removed"); render(); };
+      const clb = document.getElementById("claim-btn");
+      if (clb) clb.onclick = () => { state.claimed[state.selectedId] = true; toast("Unlocked in My Downloads!"); render(); };
+      document.querySelectorAll(".atab-btn").forEach((b) => {
+        b.onclick = () => { state.adminTab = b.dataset.atab; render(); };
+      });
+      document.querySelectorAll(".vstore-btn").forEach((b) => {
+        b.onclick = () => {
+          const st = state.adminStores.find((x) => x.id === b.dataset.vstore);
+          if (st) { st.verified = !st.verified; toast(`${st.name} badge updated`); render(); }
+        };
+      });
+      document.querySelectorAll(".pstore-btn").forEach((b) => {
+        b.onclick = () => {
+          const ord = ["FREE", "PRO", "BUSINESS"];
+          const st = state.adminStores.find((x) => x.id === b.dataset.pstore);
+          if (st) { st.plan = ord[(ord.indexOf(st.plan) + 1) % ord.length]; toast(`${st.name} switched to ${st.plan}`); render(); }
+        };
+      });
+      document.querySelectorAll(".pay-btn").forEach((b) => {
+        b.onclick = () => {
+          const w = state.adminPayouts.find((x) => x.id === b.dataset.pay);
+          if (w) { w.status = "PAID"; toast(`Settled ${inr(w.amount)} to ${w.email}`); render(); }
+        };
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>

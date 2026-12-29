@@ -1,0 +1,268 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #070b14;
+  --bg-secondary: #0b1220;
+  --bg-card: #101a2b;
+  --bg-elevated: #142136;
+  --blue-primary: #2563eb;
+  --blue-electric: #3b82f6;
+  --blue-accent: #60a5fa;
+  --text-primary: #ffffff;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --border-subtle: #1e293b;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --error: #ef4444;
+}
+
+@theme inline {
+  --color-background: var(--bg-primary);
+  --color-surface: var(--bg-secondary);
+  --color-card: var(--bg-card);
+  --color-primary: var(--blue-primary);
+  --color-electric: var(--blue-electric);
+  --color-accent: var(--blue-accent);
+  --color-border: var(--border-subtle);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+html,
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+* {
+  border-color: var(--border-subtle);
+}
+
+/* SaaS Keyframes & Micro-interactions */
+@keyframes saasFadeUp {
+  0% {
+    opacity: 0.05;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes saasFloatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes saasShimmerSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+@keyframes saasMarquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes saasSheetUp {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes saasPulseRing {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+  }
+}
+
+.animate-fade-up {
+  animation: saasFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float-slow {
+  animation: saasFloatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-marquee {
+  animation: saasMarquee 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.animate-sheet-up {
+  animation: saasSheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-pulse-ring {
+  animation: saasPulseRing 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Specular Studio Surfaces */
+.saas-hero-glow {
+  background-image:
+    radial-gradient(ellipse 68% 55% at 72% 10%, rgba(37, 99, 235, 0.16), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 15% 0%, rgba(14, 165, 233, 0.08), transparent 60%);
+}
+
+.saas-panel {
+  background: linear-gradient(180deg, rgba(20, 33, 54, 0.72) 0%, rgba(16, 26, 43, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 14px 36px -16px rgba(2, 6, 23, 0.75);
+}
+
+.saas-card-interactive {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 260ms ease;
+}
+
+.saas-card-interactive:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
+    0 20px 44px -18px rgba(37, 99, 235, 0.24);
+}
+
+.saas-card-interactive:active {
+  transform: translateY(-1px) scale(0.992);
+}
+
+/* Light-Mode Specular Elevation for Creator Storefronts */
+.store-card-light {
+  box-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.04),
+    0 8px 24px -12px rgba(15, 23, 42, 0.08);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease;
+}
+
+.store-card-light:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 4px 12px rgba(15, 23, 42, 0.05),
+    0 18px 34px -14px rgba(15, 23, 42, 0.14);
+}
+
+/* Button Shimmer Sweep */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    box-shadow 220ms ease;
+}
+
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.btn-shimmer:hover::after {
+  animation: saasShimmerSweep 0.72s ease;
+}
+
+.btn-shimmer:hover {
+  transform: translateY(-1px);
+}
+
+.btn-shimmer:active {
+  transform: scale(0.98);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-float-slow,
+  .animate-marquee,
+  .animate-sheet-up,
+  .animate-pulse-ring {
+    animation: none !important;
+  }
+  .saas-card-interactive:hover,
+  .store-card-light:hover,
+  .btn-shimmer:hover {
+    transform: none !important;
+  }
+}
+
+/* Custom restrained dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #070b14;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}

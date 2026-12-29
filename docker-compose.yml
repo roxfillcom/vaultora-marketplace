@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: vaultora-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vaultora
+      POSTGRES_PASSWORD: vaultora_local_dev_password
+      POSTGRES_DB: vaultora_marketplace
+    ports:
+      - "5432:5432"
+    volumes:
+      - vaultora_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vaultora -d vaultora_marketplace"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  vaultora_pgdata:

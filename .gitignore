@@ -1,0 +1,46 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Testing & Playwright
+/coverage
+/playwright-report
+/test-results
+
+# Next.js
+/.next/
+/out/
+/build
+
+# Secrets & local private storage
+.env
+.env.*
+!.env.example
+.private-storage/
+/backups/
+
+# Workspace non-project folders & VM home dotfiles
+/upload
+/.android
+/.gradle
+/.gemini
+/.cache
+/.config
+/.local
+/.npm
+/.pki
+/.ssh
+/.bashrc
+/.bash_logout
+/.profile
+/.gitconfig
+/.wget-hsts
+
+# Misc
+.DS_Store
+*.pem
+npm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
+
